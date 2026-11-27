@@ -535,3 +535,8 @@ img,svg { -webkit-user-drag:none; user-drag:none; }
  .desktop-navigation a,.social-icon,.social-fab-toggle { transform:none !important; transition:none !important; }
  .social-fab-toggle::before,.social-fab-toggle::after { animation:none !important; }
 }
+
+.ltw-drop .ltw-opt:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: -2px;
+}

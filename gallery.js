@@ -32,12 +32,12 @@
   function cardHTML(item, category, label) {
     const alt = (label + ' — ' + (item.name || '')).replace(/"/g, '&quot;');
     return (
-      '<div class="project" data-cat="' + category + '">' +
+      '<button type="button" class="project" data-cat="' + category + '">' +
         '<img src="' + item.thumb + '" data-full="' + item.full + '" alt="' + alt + '" loading="lazy">' +
-        '<div class="project-overlay">' +
-          '<div class="project-meta">' + label + '</div>' +
-        '</div>' +
-      '</div>'
+        '<span class="project-overlay" aria-hidden="true">' +
+          '<span class="project-meta">' + label + '</span>' +
+        '</span>' +
+      '</button>'
     );
   }
 
@@ -59,38 +59,36 @@
       return galleryRoot.querySelectorAll('.project');
     }
 
-    function updateCounts() {
-      const list = projects();
-      const counts = { all: list.length };
-      list.forEach(function (p) {
-        const c = p.dataset.cat;
-        counts[c] = (counts[c] || 0) + 1;
-      });
-      filterRoot.querySelectorAll('.filter-btn').forEach(function (btn) {
-        if (!btn.dataset.label) {
-          btn.dataset.label = (btn.textContent || '').replace(/\s*\(\d+\)\s*$/, '').trim();
-        }
-        const key = btn.dataset.filter;
-        const n = counts[key] != null ? counts[key] : 0;
-        btn.textContent = btn.dataset.label + ' (' + n + ')';
-      });
-    }
+    const buttons = Array.from(filterRoot.querySelectorAll('.filter-btn'));
+    const counts = { all: projects().length };
+    projects().forEach(function (project) {
+      const category = project.dataset.cat;
+      counts[category] = (counts[category] || 0) + 1;
+    });
 
-    filterRoot.querySelectorAll('.filter-btn').forEach(function (btn) {
+    buttons.forEach(function (btn) {
+      const filter = btn.dataset.filter;
+      const count = counts[filter] || 0;
+      btn.hidden = count === 0;
+      btn.setAttribute('aria-pressed', String(filter === 'all'));
+      if (!count) return;
+
+      const label = btn.dataset.label || btn.textContent.trim();
+      btn.textContent = label + ' (' + count + ')';
       btn.addEventListener('click', function () {
-        filterRoot.querySelectorAll('.filter-btn').forEach(function (b) {
-          b.classList.remove('active');
+        buttons.forEach(function (button) {
+          const selected = button === btn;
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-pressed', String(selected));
         });
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        projects().forEach(function (p) {
-          p.classList.toggle('hidden', !(f === 'all' || p.dataset.cat === f));
+        projects().forEach(function (project) {
+          project.classList.toggle('hidden', filter !== 'all' && project.dataset.cat !== filter);
         });
       });
     });
 
-    updateCounts();
-    return updateCounts;
+    filterRoot.hidden = buttons.filter(function (btn) { return !btn.hidden; }).length < 3;
+
   }
 
   function setupLightbox(galleryRoot) {
@@ -102,6 +100,8 @@
     const nameEl = document.getElementById('lightboxName');
     let items = [];
     let index = 0;
+    let opener;
+    let previousOverflow;
 
     function visible() {
       return Array.prototype.slice.call(
@@ -116,6 +116,7 @@
       if (!p) return;
       const img = p.querySelector('img');
       imgEl.src = img.getAttribute('data-full') || img.src;
+      imgEl.alt = img.alt;
       countEl.textContent = (index + 1) + ' / ' + items.length;
       const meta = p.querySelector('.project-meta');
       nameEl.textContent = meta ? meta.textContent.trim() : '';
@@ -127,54 +128,37 @@
       items = visible();
       index = items.indexOf(p);
       if (index < 0) return;
+      opener = p;
       render();
-      lb.hidden = false;
-      requestAnimationFrame(function () {
-        lb.classList.add('is-open');
-      });
+      prevBtn.disabled = nextBtn.disabled = items.length < 2;
+      previousOverflow = document.body.style.overflow;
+      lb.showModal();
       document.body.style.overflow = 'hidden';
     });
-
-    function close() {
-      lb.classList.remove('is-open');
-      document.body.style.overflow = '';
-      setTimeout(function () {
-        if (!lb.classList.contains('is-open')) lb.hidden = true;
-      }, 300);
-    }
 
     const closeBtn = document.getElementById('lightboxClose');
     const prevBtn = document.getElementById('lightboxPrev');
     const nextBtn = document.getElementById('lightboxNext');
-    if (closeBtn) closeBtn.onclick = close;
-    if (prevBtn) {
-      prevBtn.onclick = function () {
-        if (!items.length) return;
-        index = (index - 1 + items.length) % items.length;
-        render();
-      };
+    function move(direction) {
+      index = (index + direction + items.length) % items.length;
+      render();
     }
-    if (nextBtn) {
-      nextBtn.onclick = function () {
-        if (!items.length) return;
-        index = (index + 1) % items.length;
-        render();
-      };
-    }
-    lb.addEventListener('click', function (e) {
-      if (e.target === lb) close();
+
+    closeBtn.addEventListener('click', function () { lb.close(); });
+    prevBtn.addEventListener('click', function () { move(-1); });
+    nextBtn.addEventListener('click', function () { move(1); });
+    lb.addEventListener('click', function (event) {
+      if (event.target === lb) lb.close();
     });
-    document.addEventListener('keydown', function (e) {
-      if (!lb.classList.contains('is-open')) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft' && items.length) {
-        index = (index - 1 + items.length) % items.length;
-        render();
-      }
-      if (e.key === 'ArrowRight' && items.length) {
-        index = (index + 1) % items.length;
-        render();
-      }
+    lb.addEventListener('keydown', function (event) {
+      if (items.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    lb.addEventListener('close', function () {
+      if (lb.open) return;
+      document.body.style.overflow = previousOverflow;
+      opener.focus({ preventScroll: true });
     });
   }
 
@@ -219,7 +203,7 @@
 
     if (!parts.length) {
       galleryRoot.innerHTML =
-        '<p class="gallery-empty" style="grid-column:1/-1;color:#7A7A76;padding:24px 0;text-align:center;">ยังไม่มีรูปในหมวดนี้</p>';
+        '<p class="gallery-notice">ยังไม่มีภาพเพิ่มเติมสำหรับห้องนี้ <a href="portfolio.html">ดูผลงานหมวดอื่น</a></p>';
       return;
     }
 
@@ -244,7 +228,7 @@
       document.querySelector('[data-gallery-filters]');
 
     galleryRoot.innerHTML =
-      '<p class="gallery-loading" style="grid-column:1/-1;color:#7A7A76;padding:24px 0;text-align:center;">กำลังโหลดรูป…</p>';
+      '<p class="gallery-notice" role="status">กำลังโหลดรูป…</p>';
 
     fetch(jsonUrl, { cache: 'no-cache' })
       .then(function (r) {
@@ -261,7 +245,7 @@
       .catch(function (err) {
         console.error('[gallery]', err);
         galleryRoot.innerHTML =
-          '<p class="gallery-error" style="grid-column:1/-1;color:#a44;padding:24px 0;text-align:center;">โหลดรูปไม่สำเร็จ</p>';
+          '<p class="gallery-notice" role="status">โหลดรูปไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>';
       });
   }
 

@@ -140,7 +140,7 @@ if(document.getElementById('langThemeWidget')) {
       langBtn.setAttribute('aria-label', 'ภาษา: ' + active.label);
     }
 
-    function setLang(code, label) {
+    function setLang(code) {
       activeLang = code;
       renderActiveLang();
       localStorage.setItem('klao-lang', code);
@@ -173,16 +173,24 @@ if(document.getElementById('langThemeWidget')) {
     });
 
     langBtn.addEventListener('click', () => {
-      const idx = LANGS.findIndex(l => l.code === activeLang);
-      const next = LANGS[(idx + 1) % LANGS.length];
-      setLang(next.code, next.label);
-      openDrop(true);
+      openDrop(drop.hidden);
+      if (!drop.hidden) drop.querySelector('.is-active')?.focus();
+    });
+
+    drop.addEventListener('keydown', (event) => {
+      const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      const options = Array.from(drop.querySelectorAll('.ltw-opt'));
+      const current = options.indexOf(document.activeElement);
+      options[(current + direction + options.length) % options.length].focus();
     });
 
     drop.querySelectorAll('.ltw-opt').forEach(opt => {
       opt.addEventListener('click', () => {
-        setLang(opt.dataset.lang, opt.dataset.label);
+        setLang(opt.dataset.lang);
         openDrop(false);
+        langBtn.focus();
       });
     });
 
@@ -196,7 +204,11 @@ if(document.getElementById('langThemeWidget')) {
       if (!wrap.contains(e.target)) openDrop(false);
     }, { passive: true });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') openDrop(false);
+      if (e.key === 'Escape' && !drop.hidden) {
+        const restoreFocus = wrap.contains(document.activeElement);
+        openDrop(false);
+        if (restoreFocus) langBtn.focus();
+      }
     });
   })();
 

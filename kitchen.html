@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">
-<title>KLAO — งานออกแบบสถาปัตยกรรมและตกแต่งภายใน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Mitr:wght@500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -1390,6 +1389,7 @@ a.space-back { text-decoration: none; color: var(--teak); }
 </style>
 <link rel="stylesheet" href="navigation.css?v=20261023-white">
 <script src="navigation.js?v=20261023" defer></script>
+<link rel="stylesheet" href="room-gallery.css">
 </head>
 <body>
 <nav class="drawer navigation-drawer" id="drawer" role="dialog" aria-modal="true" aria-label="เมนูหลัก" tabindex="-1">
@@ -1451,14 +1451,14 @@ a.space-back { text-decoration: none; color: var(--teak); }
     </div>
     <p class="space-view-subhead">เปลี่ยนพื้นที่ทำอาหาร ให้เป็น “<strong>หัวใจหลักของบ้าน</strong>”</p>
     <p class="space-view-desc">เปลี่ยนการทำอาหารให้เป็นช่วงเวลาที่คุณรักที่สุด ให้ <strong>Living Kitchen</strong> ช่วยคุณเนรมิตครัวในฝัน เพราะครัวที่ดีไม่ใช่แค่<strong>ห้องทำงานบ้าน</strong> แต่คือการลงทุนเพื่อคุณภาพชีวิตและความสุขในระยะยาว</p>
-        <div class="filters space-filters" data-gallery-filters data-room="kitchen">
+        <div class="filters space-filters" hidden data-gallery-filters data-room="kitchen">
       <button type="button" class="filter-btn active" data-filter="all" data-label="ทั้งหมด">ทั้งหมด</button>
       <button type="button" class="filter-btn" data-filter="base" data-label="ตู้ล่าง">ตู้ล่าง</button>
       <button type="button" class="filter-btn" data-filter="wall" data-label="ตู้ลอย">ตู้ลอย</button>
       <button type="button" class="filter-btn" data-filter="sink" data-label="ตู้ซิงค์">ตู้ซิงค์</button>
       <button type="button" class="filter-btn" data-filter="island" data-label="เคาน์เตอร์เกาะกลาง">เคาน์เตอร์เกาะกลาง</button>
     </div>
-    <div class="gallery space-gallery" style="margin-top:28px;" data-gallery-root data-room="kitchen" data-skip-categories="hero"></div>
+    <div class="gallery space-gallery" data-gallery-root data-room="kitchen" data-skip-categories="hero"></div>
   </div>
 </section></main>
 <section class="contact" id="contact">
@@ -1552,15 +1552,15 @@ a.space-back { text-decoration: none; color: var(--teak); }
   </div>
   <div class="footer-top">© 2026 KLAO BUILT IN All RIGHT RESERVED</div>
 </footer>
-<div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog" aria-label="ดูรูปผลงาน">
-  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="ปิด">
+<dialog class="lightbox" id="lightbox" aria-label="ดูรูปผลงาน">
+  <button type="button" class="lightbox-close" id="lightboxClose" autofocus aria-label="ปิด">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
   <div class="lightbox-stage">
     <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="รูปก่อนหน้า">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
-    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <img class="lightbox-img" id="lightboxImg" alt="">
     <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="รูปถัดไป">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
@@ -1569,7 +1569,7 @@ a.space-back { text-decoration: none; color: var(--teak); }
     <span class="lb-count" id="lightboxCount">1 / 1</span>
     <span class="lb-name" id="lightboxName"></span>
   </div>
-</div>
+</dialog>
 <button type="button" class="page-overlay" id="pageOverlay" tabindex="-1" aria-label="ปิดเมนู"></button>
 </div>
 <script>
